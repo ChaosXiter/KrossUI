@@ -1,0 +1,1022 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local lp = Players.LocalPlayer
+local cam = workspace.CurrentCamera
+
+local function getParent()
+	if typeof(gethui) == "function" then
+		local ok, res = pcall(gethui)
+		if ok and typeof(res) == "Instance" then
+			return res
+		end
+	end
+	local ok, cg = pcall(function()
+		return game:GetService("CoreGui")
+	end)
+	if ok and cg then
+		local can = pcall(function()
+			local f = Instance.new("Folder")
+			f.Parent = cg
+			f:Destroy()
+		end)
+		if can then return cg end
+	end
+	return lp:WaitForChild("PlayerGui")
+end
+
+local root = getParent()
+local old = root:FindFirstChild("UI_DarkWare")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "UI_DarkWare"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = root
+
+local LOGO = "rbxassetid://88367981964903"
+
+local scale = Instance.new("UIScale")
+scale.Parent = gui
+
+local userScale = 1
+local cfgBase = 0.85
+local fxOn = true
+local borderOn = true
+
+local cfgScale
+local winSize = UDim2.new(0, 380, 0, 240)
+local cfgW, cfgH = 186, 224
+
+local function cfgScaleVal()
+	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	local m = math.min(vp.X, vp.Y)
+	return cfgBase * math.clamp(m / 360, 0.72, 1)
+end
+
+local function updateScale()
+	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	local m = math.min(vp.X, vp.Y)
+	local base = math.clamp(m / 380, 0.82, 1.15)
+	scale.Scale = math.clamp(base * userScale, 0.65, 1.45)
+	if cfgScale then
+		cfgScale.Scale = cfgScaleVal() / math.max(scale.Scale, 0.01)
+	end
+end
+updateScale()
+
+local pal = {
+	black = Color3.fromRGB(0, 0, 0),
+	panel = Color3.fromRGB(10, 15, 20),
+	header = Color3.fromRGB(16, 24, 32),
+	surface = Color3.fromRGB(23, 34, 45),
+	btnOff = Color3.fromRGB(29, 43, 56),
+	white = Color3.fromRGB(255, 255, 255),
+	frost = Color3.fromRGB(130, 240, 255),
+	ice = Color3.fromRGB(70, 165, 235),
+	border = ColorSequence.new{
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(14, 24, 34)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(130, 240, 255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(14, 24, 34)),
+	},
+	title = ColorSequence.new{
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 200, 255)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(130, 185, 255)),
+	},
+}
+
+local themes = {
+	{name="Obsidian Ice", accent=Color3.fromRGB(190,225,255), secondary=Color3.fromRGB(115,180,255), panel=Color3.fromRGB(12,14,19), header=Color3.fromRGB(19,22,29), surface=Color3.fromRGB(27,31,40), btnOff=Color3.fromRGB(33,38,49),
+		border=ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromRGB(18,22,30)),ColorSequenceKeypoint.new(0.5,Color3.fromRGB(190,225,255)),ColorSequenceKeypoint.new(1,Color3.fromRGB(18,22,30))}},
+	{name="Cyber Slate", accent=Color3.fromRGB(130,240,255), secondary=Color3.fromRGB(70,165,235), panel=Color3.fromRGB(10,15,20), header=Color3.fromRGB(16,24,32), surface=Color3.fromRGB(23,34,45), btnOff=Color3.fromRGB(29,43,56),
+		border=ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromRGB(14,24,34)),ColorSequenceKeypoint.new(0.5,Color3.fromRGB(130,240,255)),ColorSequenceKeypoint.new(1,Color3.fromRGB(14,24,34))}},
+	{name="Rose Graphite", accent=Color3.fromRGB(255,155,180), secondary=Color3.fromRGB(225,90,130), panel=Color3.fromRGB(16,12,15), header=Color3.fromRGB(26,19,24), surface=Color3.fromRGB(36,26,33), btnOff=Color3.fromRGB(46,33,42),
+		border=ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromRGB(28,16,22)),ColorSequenceKeypoint.new(0.5,Color3.fromRGB(255,155,180)),ColorSequenceKeypoint.new(1,Color3.fromRGB(28,16,22))}},
+	{name="Mint Carbon", accent=Color3.fromRGB(150,255,210), secondary=Color3.fromRGB(60,215,160), panel=Color3.fromRGB(11,16,14), header=Color3.fromRGB(17,25,22), surface=Color3.fromRGB(24,35,31), btnOff=Color3.fromRGB(31,45,40),
+		border=ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromRGB(15,28,23)),ColorSequenceKeypoint.new(0.5,Color3.fromRGB(150,255,210)),ColorSequenceKeypoint.new(1,Color3.fromRGB(15,28,23))}},
+	{name="Solar Amber", accent=Color3.fromRGB(255,210,125), secondary=Color3.fromRGB(240,145,55), panel=Color3.fromRGB(17,13,10), header=Color3.fromRGB(28,21,16), surface=Color3.fromRGB(38,29,22), btnOff=Color3.fromRGB(48,37,28),
+		border=ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromRGB(30,20,12)),ColorSequenceKeypoint.new(0.5,Color3.fromRGB(255,210,125)),ColorSequenceKeypoint.new(1,Color3.fromRGB(30,20,12))}},
+	{name="Plasma Magenta", accent=Color3.fromRGB(255,150,245), secondary=Color3.fromRGB(195,80,235), panel=Color3.fromRGB(16,11,18), header=Color3.fromRGB(26,17,29), surface=Color3.fromRGB(36,24,40), btnOff=Color3.fromRGB(46,31,51),
+		border=ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromRGB(28,14,32)),ColorSequenceKeypoint.new(0.5,Color3.fromRGB(255,150,245)),ColorSequenceKeypoint.new(1,Color3.fromRGB(28,14,32))}},
+	{name="Arctic Teal", accent=Color3.fromRGB(145,245,235), secondary=Color3.fromRGB(55,190,195), panel=Color3.fromRGB(10,16,17), header=Color3.fromRGB(16,25,27), surface=Color3.fromRGB(22,35,38), btnOff=Color3.fromRGB(29,45,49),
+		border=ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromRGB(14,26,28)),ColorSequenceKeypoint.new(0.5,Color3.fromRGB(145,245,235)),ColorSequenceKeypoint.new(1,Color3.fromRGB(14,26,28))}},
+	{name="Gold Carbon", accent=Color3.fromRGB(255,225,140), secondary=Color3.fromRGB(210,170,70), panel=Color3.fromRGB(14,14,12), header=Color3.fromRGB(22,22,19), surface=Color3.fromRGB(31,31,26), btnOff=Color3.fromRGB(40,40,34),
+		border=ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromRGB(24,23,16)),ColorSequenceKeypoint.new(0.5,Color3.fromRGB(255,225,140)),ColorSequenceKeypoint.new(1,Color3.fromRGB(24,23,16))}},
+}
+
+local themeIdx = 2
+local grads = {}
+local tracked = {}
+
+local function corner(obj, r)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, r)
+	c.Parent = obj
+end
+
+local function track(obj, kind)
+	table.insert(tracked, {obj=obj, kind=kind})
+end
+
+local function addStroke(target, thick, seq, spin)
+	local s = Instance.new("UIStroke")
+	s.Color = pal.white
+	s.Thickness = thick or 1.2
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = target
+
+	local g = Instance.new("UIGradient")
+	g.Color = seq or pal.border
+	g.Parent = s
+
+	if spin then table.insert(grads, g) end
+	track(g, "border")
+	return s
+end
+
+-- particles
+local fx = Instance.new("Frame")
+fx.Size = UDim2.new(1,0,1,0)
+fx.BackgroundTransparency = 1
+fx.ClipsDescendants = true
+fx.Visible = false
+fx.ZIndex = 2
+fx.Parent = gui
+
+local drops = {}
+for i=1,12 do
+	local d = Instance.new("Frame")
+	d.Size = UDim2.new(0,2,0,12+(i%3)*4)
+	d.Position = UDim2.new((i*0.081)%1,0,(i*0.089)%1,0)
+	d.BackgroundColor3 = (i%2==0) and pal.frost or pal.white
+	d.BorderSizePixel = 0
+	d.Parent = fx
+	corner(d,999)
+	track(d, (i%2==0) and "accent" or "white")
+	table.insert(drops, {f=d, x=(i*0.081)%1, y=(i*0.089)%1, spd=0.72+(i%3)*0.2})
+end
+
+local sparks = {}
+for i=1,8 do
+	local s = Instance.new("Frame")
+	local sz = (i%3==0) and 3 or 2
+	s.Size = UDim2.new(0,sz,0,sz)
+	s.Position = UDim2.new((i*0.113)%1,0,(i*0.127)%1,0)
+	s.BackgroundColor3 = pal.ice
+	s.BorderSizePixel = 0
+	s.Parent = fx
+	corner(s,999)
+	track(s, "secondary")
+	table.insert(sparks, {f=s})
+end
+
+-- intro
+local intro = Instance.new("Frame")
+intro.Size = UDim2.new(1,0,1,0)
+intro.BackgroundColor3 = pal.black
+intro.ZIndex = 50
+intro.Parent = gui
+
+local iLogo = Instance.new("ImageLabel")
+iLogo.Size = UDim2.new(0,56,0,56)
+iLogo.Position = UDim2.new(0.5,0,0.34,0)
+iLogo.AnchorPoint = Vector2.new(0.5,0.5)
+iLogo.BackgroundColor3 = pal.header
+iLogo.Image = LOGO
+iLogo.ScaleType = Enum.ScaleType.Fit
+iLogo.ZIndex = 51
+iLogo.Parent = intro
+corner(iLogo,999)
+addStroke(iLogo,1.6,nil,true)
+track(iLogo,"header")
+
+local iTitle = Instance.new("TextLabel")
+iTitle.Size = UDim2.new(0,340,0,62)
+iTitle.Position = UDim2.new(0.5,0,0.435,0)
+iTitle.AnchorPoint = Vector2.new(0.5,0.5)
+iTitle.BackgroundTransparency = 1
+iTitle.Text = "DarkWare"
+iTitle.TextColor3 = pal.white
+iTitle.Font = Enum.Font.FredokaOne
+iTitle.TextSize = 44
+iTitle.ZIndex = 51
+iTitle.Parent = intro
+
+local iStroke = Instance.new("UIStroke")
+iStroke.Color = pal.frost
+iStroke.Thickness = 1.4
+iStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+iStroke.Parent = iTitle
+track(iStroke,"accentStroke")
+
+local iGrad = Instance.new("UIGradient")
+iGrad.Color = pal.title
+iGrad.Parent = iTitle
+table.insert(grads, iGrad)
+
+local iPct = Instance.new("TextLabel")
+iPct.Size = UDim2.new(0,180,0,30)
+iPct.Position = UDim2.new(0.5,0,0.505,0)
+iPct.AnchorPoint = Vector2.new(0.5,0.5)
+iPct.BackgroundTransparency = 1
+iPct.Text = "1%"
+iPct.TextColor3 = pal.white
+iPct.Font = Enum.Font.GothamBold
+iPct.TextSize = 18
+iPct.ZIndex = 51
+iPct.Parent = intro
+
+local iTrack = Instance.new("Frame")
+iTrack.Size = UDim2.new(0,244,0,9)
+iTrack.Position = UDim2.new(0.5,0,0.558,0)
+iTrack.AnchorPoint = Vector2.new(0.5,0.5)
+iTrack.BackgroundColor3 = pal.panel
+iTrack.ClipsDescendants = true
+iTrack.ZIndex = 51
+iTrack.Parent = intro
+corner(iTrack,999)
+addStroke(iTrack,1.2)
+track(iTrack,"panel")
+
+local iBar = Instance.new("Frame")
+iBar.Size = UDim2.new(0.01,0,1,0)
+iBar.BackgroundColor3 = pal.white
+iBar.ZIndex = 52
+iBar.Parent = iTrack
+corner(iBar,999)
+
+local iBarGrad = Instance.new("UIGradient")
+iBarGrad.Color = pal.border
+iBarGrad.Parent = iBar
+table.insert(grads, iBarGrad)
+
+-- top bar
+local tabW, gap = 48, 4
+local tabsW = (3*tabW) + (2*gap)
+local holderW = tabsW + 10
+local brandW, togW, barH = 84, 28, 36
+local barW = brandW + 5 + holderW + 5 + togW
+
+local top = Instance.new("Frame")
+top.Size = UDim2.new(0,barW,0,barH)
+top.Position = UDim2.new(0.5,0,0.064,0)
+top.AnchorPoint = Vector2.new(0.5,0.5)
+top.BackgroundTransparency = 1
+top.Visible = false
+top.ZIndex = 30
+top.Parent = gui
+
+local brand = Instance.new("Frame")
+brand.Size = UDim2.new(0,brandW,1,0)
+brand.BackgroundColor3 = pal.black
+brand.ZIndex = 31
+brand.Parent = top
+corner(brand,999)
+addStroke(brand,1.3,nil,true)
+
+local bLogo = Instance.new("ImageLabel")
+bLogo.Size = UDim2.new(0,20,0,20)
+bLogo.Position = UDim2.new(0,7,0.5,-10)
+bLogo.BackgroundColor3 = pal.header
+bLogo.Image = LOGO
+bLogo.ScaleType = Enum.ScaleType.Fit
+bLogo.ZIndex = 32
+bLogo.Parent = brand
+corner(bLogo,999)
+addStroke(bLogo,1)
+track(bLogo,"header")
+
+local bName = Instance.new("TextLabel")
+bName.Size = UDim2.new(0,50,1,-6)
+bName.Position = UDim2.new(0,31,0,3)
+bName.BackgroundTransparency = 1
+bName.Text = "DarkWare"
+bName.TextColor3 = pal.white
+bName.Font = Enum.Font.GothamBlack
+bName.TextSize = 8.5
+bName.TextXAlignment = Enum.TextXAlignment.Left
+bName.TextTruncate = Enum.TextTruncate.AtEnd
+bName.ZIndex = 32
+bName.Parent = brand
+
+local tabsHold = Instance.new("Frame")
+tabsHold.Size = UDim2.new(0,holderW,0,28)
+tabsHold.Position = UDim2.new(0,brandW+5,0.5,-14)
+tabsHold.BackgroundColor3 = pal.black
+tabsHold.ClipsDescendants = true
+tabsHold.ZIndex = 31
+tabsHold.Parent = top
+corner(tabsHold,0)
+addStroke(tabsHold,1.3,nil,true)
+
+local tabs = Instance.new("ScrollingFrame")
+tabs.Size = UDim2.new(0,tabsW,1,0)
+tabs.Position = UDim2.new(0.5,0,0,0)
+tabs.AnchorPoint = Vector2.new(0.5,0)
+tabs.BackgroundTransparency = 1
+tabs.ScrollBarThickness = 0
+tabs.ScrollingDirection = Enum.ScrollingDirection.X
+tabs.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
+tabs.CanvasSize = UDim2.new(0,0,1,0)
+tabs.ZIndex = 32
+tabs.Parent = tabsHold
+
+local tLay = Instance.new("UIListLayout")
+tLay.FillDirection = Enum.FillDirection.Horizontal
+tLay.SortOrder = Enum.SortOrder.LayoutOrder
+tLay.Padding = UDim.new(0,gap)
+tLay.VerticalAlignment = Enum.VerticalAlignment.Center
+tLay.Parent = tabs
+
+local hideBtn = Instance.new("TextButton")
+hideBtn.Size = UDim2.new(0,togW,0,28)
+hideBtn.Position = UDim2.new(1,-togW,0.5,-14)
+hideBtn.BackgroundColor3 = pal.black
+hideBtn.Text = ">"
+hideBtn.TextColor3 = pal.white
+hideBtn.Font = Enum.Font.GothamBold
+hideBtn.TextSize = 12
+hideBtn.ZIndex = 31
+hideBtn.Parent = top
+corner(hideBtn,999)
+addStroke(hideBtn,1.3,nil,true)
+
+local hidden = false
+local open = false
+local curTab = nil
+
+local wins = {}
+local themeBtns = {}
+local scaleLbl
+local fxBtn
+local borderBtn
+
+local function center()
+	local sc = math.max(scale.Scale, 0.01)
+	local vp = (cam and cam.ViewportSize or Vector2.new(1280,720)) / sc
+	local hh = winSize.Y.Offset * 0.5
+	local y = math.clamp(vp.Y * 0.56, hh+38, math.max(hh+38, vp.Y-hh-8))
+	return UDim2.new(0, vp.X*0.5, 0, y)
+end
+
+-- config
+local cfg = Instance.new("Frame")
+cfg.Size = UDim2.new(0,cfgW,0,cfgH)
+cfg.AnchorPoint = Vector2.new(0.5,0.5)
+cfg.BackgroundColor3 = pal.panel
+cfg.Visible = false
+cfg.ClipsDescendants = true
+cfg.ZIndex = 40
+cfg.Parent = gui
+corner(cfg,16)
+addStroke(cfg,1.3,nil,true)
+track(cfg,"panel")
+
+cfgScale = Instance.new("UIScale")
+cfgScale.Scale = cfgScaleVal() / math.max(scale.Scale, 0.01)
+cfgScale.Parent = cfg
+
+local function placeCfg()
+	local sc = math.max(scale.Scale, 0.01)
+	local vp = (cam and cam.ViewportSize or Vector2.new(1280,720)) / sc
+	local mult = cfgScaleVal() / sc
+	local hw = (cfgW * mult) * 0.5
+	local hh = (cfgH * mult) * 0.5
+	local pad = 8
+	local minY = hh + 44
+	local maxY = math.max(minY, vp.Y - hh - pad)
+
+	local active
+	for _,w in ipairs(wins) do
+		if w.id == curTab then
+			active = w.frame
+			break
+		end
+	end
+
+	local x = math.clamp(vp.X - hw - pad, hw+pad, math.max(hw+pad, vp.X-hw-pad))
+	local y = math.clamp(vp.Y * 0.56, minY, maxY)
+
+	if active then
+		local wx = active.Position.X.Offset
+		local wy = active.Position.Y.Offset
+		local wh = winSize.X.Offset * 0.5
+		local right = wx + wh + 8 + hw
+		local left = wx - wh - 8 - hw
+
+		if right + hw <= vp.X - pad then
+			x = right
+		elseif left - hw >= pad then
+			x = left
+		end
+		y = math.clamp(wy, minY, maxY)
+	end
+
+	cfg.Position = UDim2.new(0, x, 0, y)
+end
+
+local function syncCfg()
+	local t = themes[themeIdx]
+	if scaleLbl then
+		scaleLbl.Text = math.floor(userScale*100 + 0.5) .. "%"
+	end
+	if fxBtn then
+		fxBtn.Text = fxOn and "FX: ON" or "FX: OFF"
+		fxBtn.BackgroundColor3 = fxOn and t.accent or t.surface
+		fxBtn.TextColor3 = fxOn and Color3.fromRGB(10,12,16) or pal.white
+	end
+	if borderBtn then
+		borderBtn.Text = borderOn and "Borders: ON" or "Borders: OFF"
+		borderBtn.BackgroundColor3 = borderOn and t.accent or t.surface
+		borderBtn.TextColor3 = borderOn and Color3.fromRGB(10,12,16) or pal.white
+	end
+end
+
+local function applyTheme(i)
+	themeIdx = math.clamp(i, 1, #themes)
+	local t = themes[themeIdx]
+
+	pal.panel = t.panel
+	pal.header = t.header
+	pal.surface = t.surface
+	pal.btnOff = t.btnOff
+	pal.frost = t.accent
+	pal.ice = t.secondary
+	pal.border = t.border
+
+	for _,v in ipairs(tracked) do
+		if v.obj and v.obj.Parent then
+			if v.kind == "panel" then v.obj.BackgroundColor3 = t.panel
+			elseif v.kind == "header" then v.obj.BackgroundColor3 = t.header
+			elseif v.kind == "surface" then v.obj.BackgroundColor3 = t.surface
+			elseif v.kind == "accent" then v.obj.BackgroundColor3 = t.accent
+			elseif v.kind == "secondary" then v.obj.BackgroundColor3 = t.secondary
+			elseif v.kind == "tagText" then v.obj.TextColor3 = t.accent
+			elseif v.kind == "accentStroke" then v.obj.Color = t.accent
+			elseif v.kind == "border" then v.obj.Color = t.border
+			end
+		end
+	end
+
+	for i,b in ipairs(themeBtns) do
+		local on = (i == themeIdx)
+		b.BackgroundColor3 = on and t.accent or t.surface
+		b.TextColor3 = on and Color3.fromRGB(10,12,16) or pal.white
+	end
+	syncCfg()
+end
+
+local function setScale(v)
+	userScale = math.clamp(math.floor(v*100 + 0.5)/100, 0.75, 1.3)
+	updateScale()
+	syncCfg()
+	if cfg.Visible then placeCfg() end
+end
+
+if cam then
+	cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+		updateScale()
+		if cfg.Visible then placeCfg() end
+	end)
+end
+
+local cfgTop = Instance.new("Frame")
+cfgTop.Size = UDim2.new(1,0,0,30)
+cfgTop.BackgroundColor3 = pal.header
+cfgTop.ZIndex = 41
+cfgTop.Parent = cfg
+corner(cfgTop,16)
+addStroke(cfgTop,1.1)
+track(cfgTop,"header")
+
+local cfgTitle = Instance.new("TextLabel")
+cfgTitle.Size = UDim2.new(1,-34,1,0)
+cfgTitle.Position = UDim2.new(0,10,0,0)
+cfgTitle.BackgroundTransparency = 1
+cfgTitle.Text = "DarkWare Config"
+cfgTitle.TextColor3 = pal.white
+cfgTitle.Font = Enum.Font.GothamBold
+cfgTitle.TextSize = 9.5
+cfgTitle.TextXAlignment = Enum.TextXAlignment.Left
+cfgTitle.ZIndex = 42
+cfgTitle.Parent = cfgTop
+
+local cfgClose = Instance.new("TextButton")
+cfgClose.Size = UDim2.new(0,18,0,18)
+cfgClose.Position = UDim2.new(1,-24,0.5,-9)
+cfgClose.BackgroundColor3 = pal.surface
+cfgClose.Text = "×"
+cfgClose.TextColor3 = pal.white
+cfgClose.Font = Enum.Font.GothamBold
+cfgClose.TextSize = 11
+cfgClose.ZIndex = 42
+cfgClose.Parent = cfgTop
+corner(cfgClose,999)
+addStroke(cfgClose,1)
+track(cfgClose,"surface")
+
+local cfgBody = Instance.new("ScrollingFrame")
+cfgBody.Size = UDim2.new(1,-12,1,-36)
+cfgBody.Position = UDim2.new(0,6,0,33)
+cfgBody.BackgroundTransparency = 1
+cfgBody.ScrollBarThickness = 2
+cfgBody.ScrollBarImageColor3 = pal.white
+cfgBody.AutomaticCanvasSize = Enum.AutomaticSize.Y
+cfgBody.ZIndex = 41
+cfgBody.Parent = cfg
+
+local cfgLay = Instance.new("UIListLayout")
+cfgLay.Padding = UDim.new(0,4)
+cfgLay.SortOrder = Enum.SortOrder.LayoutOrder
+cfgLay.Parent = cfgBody
+
+local colLbl = Instance.new("TextLabel")
+colLbl.Size = UDim2.new(1,0,0,12)
+colLbl.LayoutOrder = 1
+colLbl.BackgroundTransparency = 1
+colLbl.Text = "Colors"
+colLbl.TextColor3 = pal.frost
+colLbl.Font = Enum.Font.GothamBold
+colLbl.TextSize = 8.5
+colLbl.TextXAlignment = Enum.TextXAlignment.Left
+colLbl.ZIndex = 42
+colLbl.Parent = cfgBody
+track(colLbl,"tagText")
+
+local grid = Instance.new("Frame")
+grid.Size = UDim2.new(1,0,0,84)
+grid.LayoutOrder = 2
+grid.BackgroundTransparency = 1
+grid.ZIndex = 42
+grid.Parent = cfgBody
+
+local gLay = Instance.new("UIGridLayout")
+gLay.CellSize = UDim2.new(0.485,0,0,18)
+gLay.CellPadding = UDim2.new(0.03,0,0,4)
+gLay.SortOrder = Enum.SortOrder.LayoutOrder
+gLay.Parent = grid
+
+for i,th in ipairs(themes) do
+	local b = Instance.new("TextButton")
+	b.LayoutOrder = i
+	b.BackgroundColor3 = th.surface
+	b.Text = th.name
+	b.TextColor3 = pal.white
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 7.5
+	b.ClipsDescendants = true
+	b.ZIndex = 43
+	b.Parent = grid
+	corner(b,999)
+	addStroke(b,1,th.border)
+
+	table.insert(themeBtns, b)
+	b.MouseButton1Click:Connect(function() applyTheme(i) end)
+end
+
+local sRow = Instance.new("Frame")
+sRow.Size = UDim2.new(1,0,0,12)
+sRow.LayoutOrder = 3
+sRow.BackgroundTransparency = 1
+sRow.ZIndex = 42
+sRow.Parent = cfgBody
+
+local sLbl = Instance.new("TextLabel")
+sLbl.Size = UDim2.new(0.6,0,1,0)
+sLbl.BackgroundTransparency = 1
+sLbl.Text = "UI Scale"
+sLbl.TextColor3 = pal.frost
+sLbl.Font = Enum.Font.GothamBold
+sLbl.TextSize = 8.5
+sLbl.TextXAlignment = Enum.TextXAlignment.Left
+sLbl.ZIndex = 43
+sLbl.Parent = sRow
+track(sLbl,"tagText")
+
+scaleLbl = Instance.new("TextLabel")
+scaleLbl.Size = UDim2.new(0.4,0,1,0)
+scaleLbl.Position = UDim2.new(0.6,0,0,0)
+scaleLbl.BackgroundTransparency = 1
+scaleLbl.Text = "100%"
+scaleLbl.TextColor3 = pal.white
+scaleLbl.Font = Enum.Font.GothamBlack
+scaleLbl.TextSize = 8.5
+scaleLbl.TextXAlignment = Enum.TextXAlignment.Right
+scaleLbl.ZIndex = 43
+scaleLbl.Parent = sRow
+
+local sBtns = Instance.new("Frame")
+sBtns.Size = UDim2.new(1,0,0,18)
+sBtns.LayoutOrder = 4
+sBtns.BackgroundTransparency = 1
+sBtns.ZIndex = 42
+sBtns.Parent = cfgBody
+
+local minus = Instance.new("TextButton")
+minus.Size = UDim2.new(0.28,0,1,0)
+minus.BackgroundColor3 = pal.surface
+minus.Text = "-"
+minus.TextColor3 = pal.white
+minus.Font = Enum.Font.GothamBlack
+minus.TextSize = 11
+minus.ZIndex = 43
+minus.Parent = sBtns
+corner(minus,999)
+addStroke(minus,1)
+track(minus,"surface")
+
+local rst = Instance.new("TextButton")
+rst.Size = UDim2.new(0.38,0,1,0)
+rst.Position = UDim2.new(0.31,0,0,0)
+rst.BackgroundColor3 = pal.surface
+rst.Text = "Reset"
+rst.TextColor3 = pal.white
+rst.Font = Enum.Font.GothamBold
+rst.TextSize = 7.5
+rst.ZIndex = 43
+rst.Parent = sBtns
+corner(rst,999)
+addStroke(rst,1)
+track(rst,"surface")
+
+local plus = Instance.new("TextButton")
+plus.Size = UDim2.new(0.28,0,1,0)
+plus.Position = UDim2.new(0.72,0,0,0)
+plus.BackgroundColor3 = pal.surface
+plus.Text = "+"
+plus.TextColor3 = pal.white
+plus.Font = Enum.Font.GothamBlack
+plus.TextSize = 11
+plus.ZIndex = 43
+plus.Parent = sBtns
+corner(plus,999)
+addStroke(plus,1)
+track(plus,"surface")
+
+local tRow = Instance.new("Frame")
+tRow.Size = UDim2.new(1,0,0,18)
+tRow.LayoutOrder = 5
+tRow.BackgroundTransparency = 1
+tRow.ZIndex = 42
+tRow.Parent = cfgBody
+
+fxBtn = Instance.new("TextButton")
+fxBtn.Size = UDim2.new(0.485,0,1,0)
+fxBtn.BackgroundColor3 = pal.frost
+fxBtn.Text = "FX: ON"
+fxBtn.TextColor3 = Color3.fromRGB(10,12,16)
+fxBtn.Font = Enum.Font.GothamBold
+fxBtn.TextSize = 7.5
+fxBtn.ZIndex = 43
+fxBtn.Parent = tRow
+corner(fxBtn,999)
+addStroke(fxBtn,1)
+
+borderBtn = Instance.new("TextButton")
+borderBtn.Size = UDim2.new(0.485,0,1,0)
+borderBtn.Position = UDim2.new(0.515,0,0,0)
+borderBtn.BackgroundColor3 = pal.frost
+borderBtn.Text = "Borders: ON"
+borderBtn.TextColor3 = Color3.fromRGB(10,12,16)
+borderBtn.Font = Enum.Font.GothamBold
+borderBtn.TextSize = 7.5
+borderBtn.ZIndex = 43
+borderBtn.Parent = tRow
+corner(borderBtn,999)
+addStroke(borderBtn,1)
+
+local rstAll = Instance.new("TextButton")
+rstAll.Size = UDim2.new(1,0,0,18)
+rstAll.LayoutOrder = 6
+rstAll.BackgroundColor3 = pal.surface
+rstAll.Text = "Reset All"
+rstAll.TextColor3 = pal.white
+rstAll.Font = Enum.Font.GothamBold
+rstAll.TextSize = 7.5
+rstAll.ZIndex = 43
+rstAll.Parent = cfgBody
+corner(rstAll,999)
+addStroke(rstAll,1)
+track(rstAll,"surface")
+
+minus.MouseButton1Click:Connect(function() setScale(userScale - 0.05) end)
+plus.MouseButton1Click:Connect(function() setScale(userScale + 0.05) end)
+rst.MouseButton1Click:Connect(function() setScale(1) end)
+
+fxBtn.MouseButton1Click:Connect(function()
+	fxOn = not fxOn
+	fx.Visible = fxOn and not hidden and open
+	syncCfg()
+end)
+
+borderBtn.MouseButton1Click:Connect(function()
+	borderOn = not borderOn
+	syncCfg()
+end)
+
+rstAll.MouseButton1Click:Connect(function()
+	fxOn = true
+	borderOn = true
+	userScale = 1
+	updateScale()
+	applyTheme(2)
+	for _,w in ipairs(wins) do
+		w.frame.Position = center()
+	end
+	fx.Visible = not hidden and open
+	if cfg.Visible then placeCfg() end
+end)
+
+cfgClose.MouseButton1Click:Connect(function()
+	cfg.Visible = false
+end)
+
+local function fixTabs()
+	local n = #wins
+	tabs.CanvasSize = UDim2.new(0, (n*tabW) + (math.max(0,n-1)*gap), 1, 0)
+end
+
+local function updateVis()
+	local any = false
+	for _,w in ipairs(wins) do
+		local show = not hidden and open and (w.id == curTab)
+		w.frame.Visible = show
+		if show then any = true end
+		TweenService:Create(w.btn, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			BackgroundColor3 = show and pal.white or pal.btnOff,
+			TextColor3 = show and pal.black or pal.white
+		}):Play()
+	end
+
+	fx.Visible = fxOn and not hidden and any
+	if not any or hidden then cfg.Visible = false end
+
+	if hidden then
+		tabsHold.Visible = false
+		top.Visible = true
+		top.Size = UDim2.new(0, brandW+5+togW, 0, barH)
+		hideBtn.Text = "<"
+		hideBtn.BackgroundColor3 = pal.white
+		hideBtn.TextColor3 = pal.black
+	else
+		tabsHold.Visible = true
+		top.Visible = any
+		top.Size = UDim2.new(0, barW, 0, barH)
+		hideBtn.Text = ">"
+		hideBtn.BackgroundColor3 = pal.black
+		hideBtn.TextColor3 = pal.white
+	end
+end
+
+local function openWin(id)
+	hidden = false
+	open = true
+	curTab = id
+	local p = center()
+	for _,w in ipairs(wins) do
+		if w.id == id then
+			w.frame.Position = p
+			w.frame.Visible = true
+			w.frame.Size = UDim2.new(0, winSize.X.Offset, 0, 0)
+			TweenService:Create(w.frame, TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+				Size = winSize
+			}):Play()
+		end
+	end
+	updateVis()
+	if cfg.Visible then placeCfg() end
+end
+
+local function makeWin(order)
+	local idx = #wins + 1
+	local id = "Window_" .. idx
+
+	local win = Instance.new("Frame")
+	win.Size = winSize
+	win.Position = center()
+	win.AnchorPoint = Vector2.new(0.5,0.5)
+	win.BackgroundColor3 = pal.panel
+	win.Visible = false
+	win.ClipsDescendants = true
+	win.ZIndex = 15 + idx
+	win.Parent = gui
+	corner(win,22)
+	addStroke(win,1.5,nil,true)
+	track(win,"panel")
+
+	local hdr = Instance.new("Frame")
+	hdr.Size = UDim2.new(1,0,0,42)
+	hdr.BackgroundColor3 = pal.header
+	hdr.ZIndex = 16 + idx
+	hdr.Parent = win
+	corner(hdr,22)
+	addStroke(hdr,1.1)
+	track(hdr,"header")
+
+	local wLogo = Instance.new("ImageLabel")
+	wLogo.Size = UDim2.new(0,22,0,22)
+	wLogo.Position = UDim2.new(0,12,0.5,-11)
+	wLogo.BackgroundColor3 = pal.surface
+	wLogo.Image = LOGO
+	wLogo.ScaleType = Enum.ScaleType.Fit
+	wLogo.ZIndex = 17 + idx
+	wLogo.Parent = hdr
+	corner(wLogo,999)
+	track(wLogo,"surface")
+
+	local title = Instance.new("TextLabel")
+	title.Size = UDim2.new(1,-148,1,0)
+	title.Position = UDim2.new(0,40,0,0)
+	title.BackgroundTransparency = 1
+	title.Text = "Window • DARKWARE"
+	title.TextColor3 = pal.white
+	title.Font = Enum.Font.GothamBold
+	title.TextSize = 11.5
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.TextTruncate = Enum.TextTruncate.AtEnd
+	title.ZIndex = 17 + idx
+	title.Parent = hdr
+
+	local tag = Instance.new("TextLabel")
+	tag.Size = UDim2.new(0,58,0,18)
+	tag.Position = UDim2.new(1,-104,0.5,-9)
+	tag.BackgroundColor3 = pal.surface
+	tag.Text = "WINDOW"
+	tag.TextColor3 = pal.frost
+	tag.Font = Enum.Font.GothamBlack
+	tag.TextSize = 8
+	tag.TextTruncate = Enum.TextTruncate.AtEnd
+	tag.ZIndex = 17 + idx
+	tag.Parent = hdr
+	corner(tag,999)
+	addStroke(tag,1)
+	track(tag,"surface")
+	track(tag,"tagText")
+
+	local cfgBtn = Instance.new("TextButton")
+	cfgBtn.Size = UDim2.new(0,24,0,24)
+	cfgBtn.Position = UDim2.new(1,-36,0.5,-12)
+	cfgBtn.BackgroundColor3 = pal.surface
+	cfgBtn.Text = "⚙"
+	cfgBtn.TextColor3 = pal.white
+	cfgBtn.Font = Enum.Font.GothamBold
+	cfgBtn.TextSize = 12
+	cfgBtn.ZIndex = 18 + idx
+	cfgBtn.Parent = hdr
+	corner(cfgBtn,999)
+	addStroke(cfgBtn,1)
+	track(cfgBtn,"surface")
+
+	cfgBtn.MouseButton1Click:Connect(function()
+		cfg.Visible = not cfg.Visible
+		if cfg.Visible then placeCfg() end
+	end)
+
+	local body = Instance.new("ScrollingFrame")
+	body.Size = UDim2.new(1,-24,1,-54)
+	body.Position = UDim2.new(0,12,0,48)
+	body.BackgroundTransparency = 1
+	body.ScrollBarThickness = 2
+	body.ScrollBarImageColor3 = pal.white
+	body.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	body.ZIndex = 16 + idx
+	body.Parent = win
+
+	local lay = Instance.new("UIListLayout")
+	lay.Padding = UDim.new(0,8)
+	lay.SortOrder = Enum.SortOrder.LayoutOrder
+	lay.Parent = body
+
+	local drag = false
+	local dInput, dStart, sPos
+
+	hdr.InputBegan:Connect(function(inp)
+		if drag then return end
+		if inp.UserInputType == Enum.UserInputType.Touch or inp.UserInputType == Enum.UserInputType.MouseButton1 then
+			drag = true
+			dInput = inp
+			dStart = inp.Position
+			sPos = win.Position
+		end
+	end)
+
+	UIS.InputChanged:Connect(function(inp)
+		if not (drag and inp == dInput) then return end
+		if inp.UserInputType == Enum.UserInputType.Touch or inp.UserInputType == Enum.UserInputType.MouseMovement then
+			local sc = math.max(scale.Scale, 0.01)
+			local delta = (inp.Position - dStart) / sc
+			local vp = (cam and cam.ViewportSize or Vector2.new(1280,720)) / sc
+			local hw = win.Size.X.Offset * 0.5
+			local hh = win.Size.Y.Offset * 0.5
+
+			local nx = math.clamp(sPos.X.Scale*vp.X + sPos.X.Offset + delta.X, hw, math.max(hw, vp.X-hw))
+			local ny = math.clamp(sPos.Y.Scale*vp.Y + sPos.Y.Offset + delta.Y, hh+34, math.max(hh+34, vp.Y-hh))
+
+			win.Position = UDim2.new(0, nx, 0, ny)
+			if cfg.Visible then placeCfg() end
+		end
+	end)
+
+	UIS.InputEnded:Connect(function(inp)
+		if drag and inp == dInput then
+			drag = false
+			dInput = nil
+		end
+	end)
+
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0,tabW,0,18)
+	btn.LayoutOrder = order or idx
+	btn.BackgroundColor3 = pal.btnOff
+	btn.Text = "Window"
+	btn.TextColor3 = pal.white
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 7.5
+	btn.ZIndex = 33
+	btn.Parent = tabs
+	corner(btn,999)
+	addStroke(btn,1)
+
+	table.insert(wins, {id=id, frame=win, body=body, btn=btn})
+	fixTabs()
+
+	btn.MouseButton1Click:Connect(function() openWin(id) end)
+	return win, body
+end
+
+for i=1,7 do makeWin(i) end
+curTab = "Window_1"
+applyTheme(2)
+
+hideBtn.MouseButton1Click:Connect(function()
+	if hidden then
+		openWin(curTab or "Window_1")
+	else
+		open = false
+		hidden = true
+		cfg.Visible = false
+		updateVis()
+	end
+end)
+
+local rotT = 0
+local conn
+conn = RunService.RenderStepped:Connect(function(dt)
+	if not gui.Parent then
+		conn:Disconnect()
+		return
+	end
+
+	rotT += dt
+	if borderOn and rotT >= 0.03 then
+		rotT = 0
+		for _,g in ipairs(grads) do
+			g.Rotation = (g.Rotation + 4) % 360
+		end
+	end
+
+	if fx.Visible and fxOn then
+		for _,d in ipairs(drops) do
+			d.y += dt * d.spd
+			d.x -= dt * d.spd * 0.12
+			if d.y > 1.05 then d.y = -0.05 end
+			if d.x < -0.02 then d.x = 1.02 end
+			d.f.Position = UDim2.new(d.x, 0, d.y, 0)
+		end
+	end
+end)
+
+task.spawn(function()
+	local dur = 9
+	local burst = 8.15
+	local t = 0
+
+	while t < dur do
+		local dt = RunService.RenderStepped:Wait()
+		t = math.min(dur, t + dt)
+
+		local pct
+		if t < burst then
+			local p = t / burst
+			pct = math.floor(1 + (p^1.35)*71)
+		else
+			local s = (t - burst) / (dur - burst)
+			pct = math.floor(72 + (1 - ((1-s)^2.4))*28)
+		end
+
+		pct = math.clamp(pct, 1, 100)
+		iPct.Text = pct .. "%"
+		iBar.Size = UDim2.new(pct/100, 0, 1, 0)
+	end
+
+	iPct.Text = "100%"
+	iBar.Size = UDim2.new(1,0,1,0)
+	task.wait(0.35)
+	intro.Visible = false
+	openWin(curTab or "Window_1")
+end)
