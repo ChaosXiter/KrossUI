@@ -38,7 +38,7 @@ gui.IgnoreGuiInset = true
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = root
 
-local LOGO = "rbxassetid://88367981964903"
+local LOGO = "rbxassetid://112333887773183"
 
 local scale = Instance.new("UIScale")
 scale.Parent = gui
